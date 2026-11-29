@@ -1,0 +1,223 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  Screen1:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - CampusTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =Color.White
+            Fill: =RGBA(0, 126, 181, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =75
+            PaddingLeft: =24
+            Size: =30
+            Text: ="Smart Campus | Room Availability"
+            Width: =1280
+            X: =40
+            Y: =24
+      - CampusSubtitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(100, 116, 139, 1)
+            Size: =16
+            Text: ="Low-Code Implementation | Assignment 06 | Microsoft Power Apps"
+            Width: =1200
+            X: =40
+            Y: =105
+      - RoomTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(15, 23, 42, 1)
+            FontWeight: =FontWeight.Bold
+            Height: =55
+            Size: =24
+            Text: ="Orion Computer Lab O-202"
+            Width: =1200
+            X: =40
+            Y: =155
+      - BookingSchedule:
+          Control: Label@2.5.1
+          Properties:
+            Fill: =RGBA(241, 245, 249, 1)
+            Height: =115
+            PaddingLeft: =20
+            Size: =17
+            Text: ="EXISTING BOOKINGS (READ-ONLY)" & Char(10) & "11:00 - 12:00" & Char(10) & "13:00 - 14:00"
+            Width: =1280
+            X: =40
+            Y: =220
+      - StartLabel:
+          Control: Label@2.5.1
+          Properties:
+            Size: =16
+            Text: ="Start time (HH:mm)"
+            Width: =350
+            X: =40
+            Y: =355
+      - txtStart:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(148, 163, 184, 1)
+            Default: ="14:15"
+            Height: =55
+            OnChange: =Set(varCode, Blank())
+            Size: =18
+            Width: =380
+            X: =40
+            Y: =400
+      - DurationLabel:
+          Control: Label@2.5.1
+          Properties:
+            Size: =16
+            Text: ="Duration (minutes)"
+            Width: =380
+            X: =470
+            Y: =355
+      - txtDuration:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(148, 163, 184, 1)
+            Default: ="45"
+            Height: =55
+            OnChange: =Set(varCode, Blank())
+            Size: =18
+            Width: =380
+            X: =470
+            Y: =400
+      - CurrentLabel:
+          Control: Label@2.5.1
+          Properties:
+            Size: =16
+            Text: ="Current time (for testing)"
+            Width: =420
+            X: =900
+            Y: =355
+      - txtNow:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            BorderColor: =RGBA(148, 163, 184, 1)
+            Default: ="09:00"
+            Height: =55
+            OnChange: =Set(varCode, Blank())
+            Size: =18
+            Width: =420
+            X: =900
+            Y: =400
+      - BlockedLabel:
+          Control: Label@2.5.1
+          Properties:
+            Height: =45
+            Size: =16
+            Text: ="Room blocked (test)"
+            Width: =260
+            X: =40
+            Y: =475
+      - togBlocked:
+          Control: Classic/Toggle@2.1.0
+          Properties:
+            FalseFill: =RGBA(22, 163, 74, 1)
+            FalseText: ="Open"
+            Height: =45
+            OnCheck: =Set(varCode, Blank())
+            OnUncheck: =Set(varCode, Blank())
+            TrueFill: =RGBA(220, 38, 38, 1)
+            TrueText: ="Blocked"
+            Width: =180
+            X: =310
+            Y: =475
+      - btnCheck:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Color: =Color.White
+            Fill: =RGBA(0, 126, 181, 1)
+            Height: =55
+            OnSelect: |-
+              =Set(
+                  varCode,
+                  IfError(
+                      If(
+                          Not(IsMatch(txtNow.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")),
+                          "invalid-current-time",
+                          Not(IsMatch(txtStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")) ||
+                          Not(IsMatch(txtDuration.Text, "[1-9][0-9]{0,3}")),
+                          "invalid-range",
+                          With(
+                              {
+                                  s: Value(Left(txtStart.Text, 2)) * 60 + Value(Right(txtStart.Text, 2)),
+                                  d: Value(txtDuration.Text),
+                                  n: Value(Left(txtNow.Text, 2)) * 60 + Value(Right(txtNow.Text, 2))
+                              },
+                              If(
+                                  d <= 0 || s + d > 1440, "invalid-range",
+                                  s <= n, "past-time",
+                                  d > 120, "too-long",
+                                  togBlocked.Value, "room-blocked",
+                                  CountRows(
+                                      Filter(
+                                          Table(
+                                              {StartM: 660, EndM: 720},
+                                              {StartM: 780, EndM: 840}
+                                          ),
+                                          s < EndM && s + d > StartM
+                                      )
+                                  ) > 0, "overlap",
+                                  "available"
+                              )
+                          )
+                      ),
+                      "invalid-range"
+                  )
+              )
+            Size: =18
+            Text: ="Check Availability"
+            Width: =350
+            X: =40
+            Y: =535
+      - ResultLabel:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(IsBlank(varCode), RGBA(71,85,105,1), If(varCode = "available", RGBA(22,101,52,1), RGBA(185,28,28,1)))
+            Fill: =If(IsBlank(varCode), RGBA(241,245,249,1), If(varCode = "available", RGBA(220,252,231,1), RGBA(254,226,226,1)))
+            FontWeight: =FontWeight.Semibold
+            Height: =100
+            PaddingLeft: =20
+            Size: =18
+            Text: |-
+              =If(
+                  IsBlank(varCode),
+                  "Enter a start time and duration, then check availability.",
+                  If(varCode = "available", "Available", "Unavailable") &
+                  " | " & varCode & Char(10) &
+                  Switch(
+                      varCode,
+                      "available", "This time range is open and can be booked.",
+                      "invalid-range", "Enter a valid start time and positive whole-minute duration within the day.",
+                      "invalid-current-time", "Enter a valid current time in HH:mm format.",
+                      "past-time", "Start time must be strictly after the current time.",
+                      "too-long", "A booking cannot be longer than 120 minutes.",
+                      "room-blocked", "This room is currently blocked.",
+                      "overlap", "The requested interval overlaps an existing booking.",
+                      "Invalid input."
+                  )
+              )
+            Width: =1280
+            X: =40
+            Y: =610
+      - FooterLabel:
+          Control: Label@2.5.1
+          Properties:
+            Color: =RGBA(100,116,139,1)
+            Height: =35
+            Text: ="Availability does not mean a booking was created. No data is saved."
+            Width: =1280
+            X: =40
+            Y: =720
