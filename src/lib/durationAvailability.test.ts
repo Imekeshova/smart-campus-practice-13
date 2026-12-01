@@ -26,6 +26,22 @@ function makeInput(overrides: Partial<DurationInput> = {}): DurationInput {
 }
 
 describe("checkDurationAvailability — acceptance suite T1–T10", () => {
+  test("121-minute request provides actionable validation feedback", () => {
+    const result = checkDurationAvailability(
+      makeInput({
+        startLabel: "14:00",
+        durationMinutes: 121,
+      })
+    );
+
+    expect(result.reasonCode).toBe("too-long");
+    expect(result.outcome).toEqual({
+      status: "unavailable",
+      reasons: [
+        "A booking cannot be longer than 120 minutes. You requested 121 minutes. Please reduce the duration to 120 minutes or less.",
+      ],
+    });
+  });
   test("T1: 14:15, 45 min, open — available", () => {
     const result = checkDurationAvailability(
       makeInput({ startLabel: "14:15", durationMinutes: 45 })

@@ -37,7 +37,9 @@ export function checkAvailability(input: CheckInput): CheckOutcome {
   }
 
   if (end - start > MAX_BOOKING_MINUTES) {
-    reasons.push("A booking cannot be longer than 120 minutes.");
+    reasons.push(
+      `A booking cannot be longer than ${MAX_BOOKING_MINUTES} minutes. You requested ${end - start} minutes. Please reduce the duration to ${MAX_BOOKING_MINUTES} minutes or less.`
+    );
   }
 
   if (room.blocked) {
